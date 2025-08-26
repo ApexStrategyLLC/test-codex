@@ -21,8 +21,8 @@
             <folder>sql</folder>
             <folder>services</folder>
         </files>
-        <languages>
-            <language tag="en-GB">language/en-GB/en-GB.com_mipetition.ini</language>
+        <languages folder="admin/language">
+            <language tag="en-GB">en-GB/en-GB.com_mipetition.ini</language>
         </languages>
         <menu>com_mipetition</menu>
     </administration>
@@ -32,18 +32,18 @@
         <filename>index.html</filename>
     </media>
 
-    <languages>
-        <language tag="en-GB">site/language/en-GB/en-GB.com_mipetition.ini</language>
+    <languages folder="site/language">
+        <language tag="en-GB">en-GB/en-GB.com_mipetition.ini</language>
     </languages>
 
     <install>
         <sql>
-            <file driver="mysql" charset="utf8" path="admin/sql">install.mysql.utf8.sql</file>
+            <file driver="mysql" charset="utf8">sql/install.mysql.utf8.sql</file>
         </sql>
     </install>
     <uninstall>
         <sql>
-            <file driver="mysql" charset="utf8" path="admin/sql">uninstall.mysql.utf8.sql</file>
+            <file driver="mysql" charset="utf8">sql/uninstall.mysql.utf8.sql</file>
         </sql>
     </uninstall>
 </extension>
