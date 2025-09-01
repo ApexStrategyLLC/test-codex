@@ -169,3 +169,4 @@ INSERT INTO `#__mipetition_recipients` (`name`,`email`,`chamber`,`district`) VAL
 ('Dave Prestin','DavePrestin@house.mi.gov','House','108'),
 ('Karl Bohnak','KarlBohnak@house.mi.gov','House','109'),
 ('Greg Markkanen','GregMarkkanen@house.mi.gov','House','110');
+
