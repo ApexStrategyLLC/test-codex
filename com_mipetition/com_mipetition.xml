@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="component" version="5.0" method="upgrade">
+    <name>com_mipetition</name>
+    <author>ChatGPT</author>
+    <version>0.0.1</version>
+    <description>Online petition and email system to contact Michigan representatives.</description>
+
+    <files folder="site">
+        <filename>mipetition.php</filename>
+        <folder>src</folder>
+        <folder>tmpl</folder>
+        <folder>language</folder>
+    </files>
+
+    <administration>
+        <files folder="admin">
+            <filename>mipetition.php</filename>
+            <folder>src</folder>
+            <folder>tmpl</folder>
+            <folder>language</folder>
+            <folder>sql</folder>
+            <folder>services</folder>
+        </files>
+        <languages folder="admin/language">
+            <language tag="en-GB">en-GB/en-GB.com_mipetition.ini</language>
+        </languages>
+        <menu>com_mipetition</menu>
+    </administration>
+
+    <media folder="media" destination="com_mipetition">
+        <folder>css</folder>
+        <filename>index.html</filename>
+    </media>
+
+    <languages folder="site/language">
+        <language tag="en-GB">en-GB/en-GB.com_mipetition.ini</language>
+    </languages>
+
+    <install>
+        <sql>
+            <file driver="mysql" charset="utf8">sql/install.mysql.utf8.sql</file>
+        </sql>
+    </install>
+    <uninstall>
+        <sql>
+            <file driver="mysql" charset="utf8">sql/uninstall.mysql.utf8.sql</file>
+        </sql>
+    </uninstall>
+</extension>
