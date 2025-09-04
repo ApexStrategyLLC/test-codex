@@ -3,13 +3,31 @@
 
 use Joomla\DI\Container;
 use Joomla\DI\ServiceProviderInterface;
-use Joomla\CMS\Extension\Service\Provider\Component;
+use Joomla\CMS\Dispatcher\ComponentDispatcherFactoryInterface;
+use Joomla\CMS\Extension\ComponentInterface;
 use Joomla\Component\Mipetition\Administrator\Extension\MipetitionComponent;
 
 return new class implements ServiceProviderInterface
 {
     public function register(Container $container)
     {
-        $container->registerServiceProvider(new Component(MipetitionComponent::class));
+        if (class_exists(\Joomla\CMS\Extension\Service\Provider\Component::class))
+        {
+            $container->registerServiceProvider(
+                new \Joomla\CMS\Extension\Service\Provider\Component(MipetitionComponent::class)
+            );
+        }
+        else
+        {
+            $container->set(
+                ComponentInterface::class,
+                function (Container $container)
+                {
+                    return new MipetitionComponent(
+                        $container->get(ComponentDispatcherFactoryInterface::class)
+                    );
+                }
+            );
+        }
     }
 };
