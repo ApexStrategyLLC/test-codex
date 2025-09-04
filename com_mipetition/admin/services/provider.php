@@ -5,6 +5,7 @@ use Joomla\DI\Container;
 use Joomla\DI\ServiceProviderInterface;
 use Joomla\CMS\Dispatcher\ComponentDispatcherFactoryInterface;
 use Joomla\CMS\Extension\ComponentInterface;
+use Joomla\CMS\Extension\Service\Provider\MVCComponent;
 use Joomla\Component\Mipetition\Administrator\Extension\MipetitionComponent;
 use Joomla\Component\Mipetition\Administrator\Dispatcher\Dispatcher;
 
@@ -30,6 +31,8 @@ return new class implements ServiceProviderInterface
                 }
             );
         }
+
+        $container->registerServiceProvider(new MVCComponent('Joomla\\Component\\Mipetition'));
 
         $container->set(
             ComponentDispatcherFactoryInterface::class,
