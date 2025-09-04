@@ -10,6 +10,7 @@
         <folder>src</folder>
         <folder>tmpl</folder>
         <folder>language</folder>
+        <folder>services</folder>
     </files>
 
     <administration>
