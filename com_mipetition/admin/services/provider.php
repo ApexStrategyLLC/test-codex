@@ -6,6 +6,7 @@ use Joomla\DI\ServiceProviderInterface;
 use Joomla\CMS\Dispatcher\ComponentDispatcherFactoryInterface;
 use Joomla\CMS\Extension\ComponentInterface;
 use Joomla\Component\Mipetition\Administrator\Extension\MipetitionComponent;
+use Joomla\Component\Mipetition\Administrator\Dispatcher\Dispatcher;
 
 return new class implements ServiceProviderInterface
 {
@@ -29,5 +30,10 @@ return new class implements ServiceProviderInterface
                 }
             );
         }
+
+        $container->set(
+            ComponentDispatcherFactoryInterface::class,
+            new Dispatcher()
+        );
     }
 };
