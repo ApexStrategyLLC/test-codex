@@ -25,6 +25,11 @@
             <language tag="en-GB">en-GB/en-GB.com_mipetition.ini</language>
         </languages>
         <menu>com_mipetition</menu>
+        <submenu>
+            <menu option="com_mipetition" view="signatures">COM_MIPETITION_SUBMENU_SIGNATURES</menu>
+            <menu option="com_mipetition" view="recipients">COM_MIPETITION_SUBMENU_RECIPIENTS</menu>
+            <menu option="com_mipetition" view="petitions">COM_MIPETITION_SUBMENU_PETITIONS</menu>
+        </submenu>
     </administration>
 
     <media folder="media" destination="com_mipetition">
