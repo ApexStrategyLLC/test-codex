@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Neon Glass Context Menu</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #ffe66d;
+            --secondary: #5ef6ff;
+            --accent: #735aff;
+            --bg-dark: #050608;
+            --bg-light: #101428;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            margin: 0;
+            font-family: "Poppins", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            color: #f3f5ff;
+            background: radial-gradient(circle at 10% 20%, rgba(255, 230, 109, 0.22) 0, rgba(255, 230, 109, 0) 60%),
+                radial-gradient(circle at 80% 10%, rgba(115, 90, 255, 0.24) 0, rgba(115, 90, 255, 0) 55%),
+                linear-gradient(135deg, var(--bg-dark), var(--bg-light));
+            overflow: hidden;
+        }
+
+        body::before,
+        body::after {
+            content: "";
+            position: fixed;
+            inset: -40vh;
+            background: radial-gradient(circle, rgba(94, 246, 255, 0.14) 0, rgba(94, 246, 255, 0) 60%);
+            filter: blur(120px);
+            opacity: 0.9;
+            pointer-events: none;
+            z-index: -3;
+        }
+
+        body::after {
+            inset: auto;
+            top: -35vh;
+            right: -35vh;
+            background: radial-gradient(circle, rgba(255, 230, 109, 0.2) 0, rgba(255, 230, 109, 0) 60%);
+        }
+
+        main {
+            position: relative;
+            display: grid;
+            grid-template-columns: minmax(280px, 360px) 1fr;
+            height: 100%;
+            width: min(100%, 1200px);
+            margin: 0 auto;
+            padding: clamp(2rem, 3vw, 3rem);
+            gap: clamp(2.5rem, 4vw, 4rem);
+            align-items: center;
+        }
+
+        @media (max-width: 920px) {
+            html, body {
+                overflow: auto;
+            }
+
+            main {
+                grid-template-columns: 1fr;
+                grid-auto-rows: max-content;
+                height: auto;
+                padding-block: 4rem;
+            }
+        }
+
+        h1 {
+            font-size: clamp(2rem, 4vw, 3rem);
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            letter-spacing: 0.04em;
+        }
+
+        p.lead {
+            font-size: clamp(1rem, 2vw, 1.2rem);
+            opacity: 0.72;
+            margin-bottom: 2rem;
+        }
+
+        .cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.85rem 1.6rem;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: linear-gradient(120deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0));
+            backdrop-filter: blur(18px);
+            box-shadow: 0 18px 40px rgba(8, 14, 40, 0.5);
+            font-weight: 500;
+            color: #fff;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            text-decoration: none;
+        }
+
+        .cta svg {
+            width: 24px;
+            height: 24px;
+            fill: currentColor;
+        }
+
+        .hint {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.45rem 0.8rem;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(14px);
+            margin-top: 2rem;
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 0.8rem;
+        }
+
+        .color-pickers {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 1.5rem;
+            margin-top: 3rem;
+        }
+
+        .color-control label {
+            display: block;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            opacity: 0.8;
+            margin-bottom: 0.7rem;
+        }
+
+        .color-control input[type="color"] {
+            width: 100%;
+            height: 3.4rem;
+            border-radius: 18px;
+            border: none;
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35);
+            cursor: pointer;
+        }
+
+        canvas {
+            width: min(100%, 620px);
+            aspect-ratio: 1 / 1;
+            max-height: 620px;
+            border-radius: 36px;
+            position: relative;
+            background: radial-gradient(circle at 30% 20%, rgba(255, 230, 109, 0.23), rgba(255, 230, 109, 0) 60%),
+                radial-gradient(circle at 80% 70%, rgba(94, 246, 255, 0.16), rgba(94, 246, 255, 0) 55%),
+                rgba(7, 10, 28, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.35), 0 40px 120px rgba(4, 8, 30, 0.7);
+        }
+
+        .menu {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 280px;
+            padding: 1.4rem;
+            border-radius: 22px;
+            background: linear-gradient(135deg, rgba(7, 10, 28, 0.95), rgba(7, 10, 28, 0.65));
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 30px 60px rgba(5, 9, 30, 0.75), inset 0 0 25px rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(26px);
+            -webkit-backdrop-filter: blur(26px);
+            transform-origin: top left;
+            transform: scale(0.8);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 160ms ease, transform 160ms ease;
+        }
+
+        .menu::before {
+            content: "";
+            position: absolute;
+            inset: -2px;
+            border-radius: 23px;
+            padding: 1px;
+            background: linear-gradient(140deg, rgba(255, 230, 109, 0.8), rgba(115, 90, 255, 0.65), rgba(94, 246, 255, 0.8));
+            -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+            opacity: 0.5;
+        }
+
+        .menu.visible {
+            opacity: 1;
+            transform: scale(1) translateZ(0);
+            pointer-events: auto;
+        }
+
+        .profile {
+            display: flex;
+            align-items: center;
+            gap: 0.9rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 16px;
+            background: linear-gradient(140deg, var(--primary), rgba(255, 255, 255, 0.18));
+            color: #050608;
+            font-weight: 600;
+            display: grid;
+            place-items: center;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        .profile h2 {
+            margin: 0;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .profile span {
+            font-size: 0.8rem;
+            opacity: 0.65;
+        }
+
+        .menu ul {
+            list-style: none;
+            margin: 1rem 0 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .menu li {
+            position: relative;
+        }
+
+        .menu button {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border-radius: 14px;
+            border: 1px solid transparent;
+            background: rgba(255, 255, 255, 0.04);
+            color: inherit;
+            font: inherit;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 0.9rem;
+            cursor: pointer;
+            transition: background 160ms ease, border-color 160ms ease, transform 160ms ease;
+        }
+
+        .menu button .icon {
+            width: 20px;
+            height: 20px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .menu button:hover,
+        .menu button:focus-visible {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.2);
+            transform: translateX(3px);
+        }
+
+        .menu button span {
+            flex: 1;
+        }
+
+        .menu footer {
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            margin: 1.2rem 0 0;
+            padding-top: 1.1rem;
+            font-size: 0.78rem;
+            color: rgba(255, 255, 255, 0.6);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .menu footer a {
+            color: inherit;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .menu footer a:hover {
+            color: var(--secondary);
+        }
+
+        .toast {
+            position: fixed;
+            inset: auto auto 24px 50%;
+            transform: translateX(-50%) translateY(30px);
+            background: rgba(7, 10, 28, 0.85);
+            border-radius: 999px;
+            padding: 0.7rem 1.4rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            opacity: 0;
+            transition: opacity 160ms ease, transform 160ms ease;
+            pointer-events: none;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        .toast.visible {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            border: 0;
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <section>
+            <h1>Neon Glass Context Menu</h1>
+            <p class="lead">Right-click anywhere on the canvas to reveal a futuristic neon menu. Switch up the glow with your own custom colors.</p>
+            <a class="cta" href="#demo">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v11m0 0l-4-4m4 4l4-4M4 19h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+                Try the demo
+            </a>
+            <div class="hint">
+                <span aria-hidden="true">🖱️</span>
+                <span>Right click or long press to open menu</span>
+            </div>
+            <div class="color-pickers">
+                <label class="color-control">
+                    Primary glow
+                    <input type="color" id="primary" value="#ffe66d" />
+                </label>
+                <label class="color-control">
+                    Secondary glow
+                    <input type="color" id="secondary" value="#5ef6ff" />
+                </label>
+                <label class="color-control">
+                    Accent hue
+                    <input type="color" id="accent" value="#735aff" />
+                </label>
+            </div>
+        </section>
+        <section id="demo" style="display:flex;justify-content:center;">
+            <canvas id="glow" width="620" height="620" aria-hidden="true"></canvas>
+        </section>
+    </main>
+
+    <div class="menu" id="contextMenu" role="menu" aria-hidden="true">
+        <div class="profile">
+            <div class="avatar" aria-hidden="true">jg</div>
+            <div>
+                <h2>James Cycle</h2>
+                <span>Product Designer</span>
+            </div>
+        </div>
+        <ul>
+            <li><button type="button" data-action="calendar"><span class="icon">🗓️</span><span>Calendar</span></button></li>
+            <li><button type="button" data-action="calculator"><span class="icon">🧮</span><span>Calculator</span></button></li>
+            <li><button type="button" data-action="notes"><span class="icon">📝</span><span>Notes</span></button></li>
+            <li><button type="button" data-action="settings"><span class="icon">⚙️</span><span>Settings</span></button></li>
+            <li><button type="button" data-action="profile"><span class="icon">🙋‍♂️</span><span>Profile</span></button></li>
+        </ul>
+        <footer>
+            <span>v0.1 prototype</span>
+            <a href="https://www.instagram.com/jamescodelab/" target="_blank" rel="noreferrer">Follow</a>
+        </footer>
+    </div>
+
+    <p class="toast" role="status" aria-live="polite" id="toast">Action copied to clipboard</p>
+
+    <span class="sr-only" id="sr-instructions">Use arrow keys to explore menu items. Press Escape to close.</span>
+
+    <script>
+        const canvas = document.getElementById('glow');
+        const ctx = canvas.getContext('2d');
+        const particles = [];
+        const particleCount = 50;
+        const menu = document.getElementById('contextMenu');
+        const toast = document.getElementById('toast');
+        let animationId;
+        let toastTimeout;
+
+        const root = document.documentElement;
+        const primaryPicker = document.getElementById('primary');
+        const secondaryPicker = document.getElementById('secondary');
+        const accentPicker = document.getElementById('accent');
+
+        function resizeCanvas() {
+            const rect = canvas.getBoundingClientRect();
+            const scale = window.devicePixelRatio || 1;
+            canvas.width = rect.width * scale;
+            canvas.height = rect.height * scale;
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+            ctx.scale(scale, scale);
+        }
+
+        function createParticles() {
+            particles.length = 0;
+            const rect = canvas.getBoundingClientRect();
+            for (let i = 0; i < particleCount; i++) {
+                particles.push({
+                    x: Math.random() * rect.width,
+                    y: Math.random() * rect.height,
+                    radius: 30 + Math.random() * 90,
+                    alpha: 0.25 + Math.random() * 0.4,
+                    speedX: (Math.random() - 0.5) * 0.7,
+                    speedY: (Math.random() - 0.5) * 0.7,
+                    hueOffset: Math.random()
+                });
+            }
+        }
+
+        function draw() {
+            const rect = canvas.getBoundingClientRect();
+            const { width, height } = rect;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            const primary = root.style.getPropertyValue('--primary') || getComputedStyle(root).getPropertyValue('--primary');
+            const secondary = root.style.getPropertyValue('--secondary') || getComputedStyle(root).getPropertyValue('--secondary');
+            const accent = root.style.getPropertyValue('--accent') || getComputedStyle(root).getPropertyValue('--accent');
+
+            particles.forEach((particle, index) => {
+                particle.x += particle.speedX;
+                particle.y += particle.speedY;
+
+                if (particle.x < -particle.radius) particle.x = width + particle.radius;
+                if (particle.x > width + particle.radius) particle.x = -particle.radius;
+                if (particle.y < -particle.radius) particle.y = height + particle.radius;
+                if (particle.y > height + particle.radius) particle.y = -particle.radius;
+
+                const gradient = ctx.createRadialGradient(
+                    particle.x,
+                    particle.y,
+                    0,
+                    particle.x,
+                    particle.y,
+                    particle.radius
+                );
+
+                if (index % 3 === 0) {
+                    gradient.addColorStop(0, hexToRgba(primary, particle.alpha));
+                } else if (index % 3 === 1) {
+                    gradient.addColorStop(0, hexToRgba(secondary, particle.alpha));
+                } else {
+                    gradient.addColorStop(0, hexToRgba(accent, particle.alpha));
+                }
+                gradient.addColorStop(1, 'rgba(5, 6, 8, 0)');
+
+                ctx.fillStyle = gradient;
+                ctx.beginPath();
+                ctx.arc(particle.x, particle.y, particle.radius, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            animationId = requestAnimationFrame(draw);
+        }
+
+        function hexToRgba(hex, alpha = 1) {
+            const sanitized = hex.trim();
+            const match = /^#?([a-f\d]{3,8})$/i.exec(sanitized);
+            if (!match) return `rgba(255, 255, 255, ${alpha})`;
+            let value = match[1];
+            if (value.length === 3) {
+                value = value.split('').map((c) => c + c).join('');
+            }
+            const int = parseInt(value.substring(0, 6), 16);
+            const r = (int >> 16) & 255;
+            const g = (int >> 8) & 255;
+            const b = int & 255;
+            return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+        }
+
+        function showMenu(x, y) {
+            menu.style.left = `${x}px`;
+            menu.style.top = `${y}px`;
+            requestAnimationFrame(() => {
+                menu.classList.add('visible');
+                menu.setAttribute('aria-hidden', 'false');
+                const firstItem = menu.querySelector('button');
+                if (firstItem) {
+                    firstItem.focus();
+                }
+            });
+        }
+
+        function hideMenu() {
+            if (!menu.classList.contains('visible')) return;
+            menu.classList.remove('visible');
+            menu.setAttribute('aria-hidden', 'true');
+        }
+
+        function showToast(text) {
+            toast.textContent = text;
+            toast.classList.add('visible');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('visible');
+            }, 2000);
+        }
+
+        document.addEventListener('contextmenu', (event) => {
+            if (!canvas.contains(event.target)) return;
+            event.preventDefault();
+            hideMenu();
+            const rect = canvas.getBoundingClientRect();
+            const x = event.clientX;
+            const y = event.clientY;
+            const menuRect = menu.getBoundingClientRect();
+            const maxLeft = window.innerWidth - menuRect.width - 20;
+            const maxTop = window.innerHeight - menuRect.height - 20;
+            const left = Math.min(x, maxLeft);
+            const top = Math.min(y, maxTop);
+            showMenu(left, top);
+        });
+
+        document.addEventListener('click', (event) => {
+            if (!menu.contains(event.target)) {
+                hideMenu();
+            }
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') {
+                hideMenu();
+            }
+            if (menu.classList.contains('visible')) {
+                const items = Array.from(menu.querySelectorAll('button'));
+                const currentIndex = items.indexOf(document.activeElement);
+                if (event.key === 'ArrowDown') {
+                    event.preventDefault();
+                    const next = items[(currentIndex + 1) % items.length];
+                    next?.focus();
+                }
+                if (event.key === 'ArrowUp') {
+                    event.preventDefault();
+                    const prev = items[(currentIndex - 1 + items.length) % items.length];
+                    prev?.focus();
+                }
+            }
+        });
+
+        menu.addEventListener('click', (event) => {
+            const button = event.target.closest('button');
+            if (!button) return;
+            const action = button.dataset.action;
+            navigator.clipboard?.writeText(action).catch(() => {});
+            showToast(`${action.charAt(0).toUpperCase() + action.slice(1)} action queued`);
+            hideMenu();
+        });
+
+        function updateTheme() {
+            root.style.setProperty('--primary', primaryPicker.value);
+            root.style.setProperty('--secondary', secondaryPicker.value);
+            root.style.setProperty('--accent', accentPicker.value);
+        }
+
+        primaryPicker.addEventListener('input', updateTheme);
+        secondaryPicker.addEventListener('input', updateTheme);
+        accentPicker.addEventListener('input', updateTheme);
+
+        let pointerDown = false;
+        let pointerTimeout;
+
+        canvas.addEventListener('pointerdown', (event) => {
+            pointerDown = true;
+            pointerTimeout = setTimeout(() => {
+                if (pointerDown) {
+                    const synthetic = new MouseEvent('contextmenu', {
+                        bubbles: true,
+                        cancelable: true,
+                        clientX: event.clientX,
+                        clientY: event.clientY
+                    });
+                    canvas.dispatchEvent(synthetic);
+                }
+            }, 500);
+        });
+
+        canvas.addEventListener('pointerup', () => {
+            pointerDown = false;
+            clearTimeout(pointerTimeout);
+        });
+
+        canvas.addEventListener('pointerleave', () => {
+            pointerDown = false;
+            clearTimeout(pointerTimeout);
+        });
+
+        window.addEventListener('resize', () => {
+            resizeCanvas();
+            createParticles();
+        });
+
+        resizeCanvas();
+        createParticles();
+        draw();
+    </script>
+</body>
+</html>
