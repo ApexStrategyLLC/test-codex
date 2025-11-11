@@ -1,0 +1,13 @@
+# Copyright 2025. Ronald K. Matte, II; Apex Strategy, LLC, apexstrategyconsulting@gmail.com; https://apexstrategy.online
+
+numpy==1.26.4
+Pillow==10.2.0
+qrcode==7.4.2
+moviepy==1.0.3
+sentence-transformers==2.2.2
+PyPDF2==3.0.1
+faiss-cpu==1.7.4
+scikit-learn==1.4.2
+pyzbar==0.1.9
+openai==1.14.3
+pytest==8.1.1
